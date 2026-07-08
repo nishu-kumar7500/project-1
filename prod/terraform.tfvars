@@ -4,24 +4,51 @@ project_name        = "project-a"
 owner               = "platform-team"
 cost_center         = "cc-1001"
 data_classification = "confidential"
-hcp_organization    = "your-hcp-org"
-hcp_workspace_name  = "project-a-prod-network"
+
 additional_tags = {
   Application = "project-a"
 }
 
-vpc_name       = "project-a-prod-vpc"
-vpc_cidr_block = "10.30.0.0/16"
+bucket_name             = "project-a-prod-s3-001-unique"
+force_destroy           = false
+versioning_enabled      = true
+block_public_access     = true
+object_ownership        = "BucketOwnerEnforced"
+kms_key_arn             = "arn:aws:kms:us-east-1:123456789012:key/00000000-0000-0000-0000-000000000000"
+allow_tls_requests_only = true
+bucket_policy_json      = null
 
-public_subnets = {
-  az1 = { name = "prod-public-1", cidr_block = "10.30.1.0/24", availability_zone = "us-east-1a" }
-  az2 = { name = "prod-public-2", cidr_block = "10.30.2.0/24", availability_zone = "us-east-1b" }
-}
+enable_access_logging  = true
+access_log_bucket_name = "central-security-log-bucket"
+access_log_prefix      = "s3-access-logs/project-a/prod/"
 
-private_subnets = {
-  az1 = { name = "prod-private-1", cidr_block = "10.30.11.0/24", availability_zone = "us-east-1a" }
-  az2 = { name = "prod-private-2", cidr_block = "10.30.12.0/24", availability_zone = "us-east-1b" }
-}
+lifecycle_rules = [
+  {
+    id            = "transition-and-expire"
+    enabled       = true
+    filter_prefix = ""
+    transitions = [
+      {
+        days          = 30
+        storage_class = "STANDARD_IA"
+      },
+      {
+        days          = 90
+        storage_class = "GLACIER"
+      }
+    ]
+    noncurrent_version_transitions = []
+    expiration_days                = 365
+    noncurrent_version_expiration_days = 365
+  }
+]
+
+cors_rules = []
+
+object_lock_enabled = false
+object_lock_mode    = null
+object_lock_days    = null
+object_lock_years   = null
 
 tags = {
   Workload   = "critical"

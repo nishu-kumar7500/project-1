@@ -1,27 +1,24 @@
-# project-a-infra Starter Repository
+# project-a-infra-inputs
 
-This folder is a ready starter for a separate project-specific infrastructure repository.
+Environment-specific Terraform input values for S3 service deployments.
 
-## Environments
+## Structure
 
-- dev
-- qa
-- uat
-- staging
-- prod
+- dev/terraform.tfvars
+- test/terraform.tfvars
+- prod/terraform.tfvars
 
-Each environment contains:
+These tfvars files are consumed by the reusable Terraform repository workflow:
 
-- main.tf
-- backend.tf
-- terraform.tfvars
+- ../../TF/.github/workflows/s3-deploy.yml
 
-## How to use
+Expected path pattern in workflow:
 
-1. Create a new repository named project-a-infra.
-2. Copy this folder contents into that repository root.
-3. Update module source URL and version in each environment main.tf.
-4. Set HCP organization and workspace values per environment.
-5. Run init with backend config:
-   terraform init -backend-config="organization=<org>" -backend-config="workspaces.name=<workspace>"
-6. Run terraform plan and apply through CI workflows.
+- <tfvars_root>/<environment>/terraform.tfvars
+
+## Notes
+
+- Keep values environment-specific only.
+- Do not store secrets in plaintext.
+- Use unique S3 bucket names globally.
+- For production, prefer SSE-KMS and stricter lifecycle/retention settings.
